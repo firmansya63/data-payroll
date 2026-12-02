@@ -101,6 +101,19 @@ class ManualNotaController extends Controller
         return view('manual-notas.nota-landscape', compact('nota'));
     }
 
+    public function notaTriple(Request $r)
+    {
+        $ids = array_filter(array_map('intval', (array) $r->input('ids', [])));
+        $ids = array_slice(array_values($ids), 0, 3);
+        if (empty($ids)) {
+            return redirect()->route('manual-notas.index')->with('error', 'Pilih minimal 1 nota untuk dicetak.');
+        }
+        $notas = ManualNota::with('items')->whereIn('id', $ids)->get()->sortBy(function ($n) use ($ids) {
+            return array_search($n->id, $ids);
+        })->values();
+        return view('manual-notas.nota-triple', compact('notas'));
+    }
+
     public function duplicate(ManualNota $nota)
     {
         $nota->load('items');

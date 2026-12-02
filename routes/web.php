@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:admin'])->group(function(){
     Route::patch("/profile/password", [ProfileController::class,"updatePassword"])->name("profile.password");
     Route::get("manual-notas/{nota}/nota", [ManualNotaController::class,"nota"])->name("manual-notas.nota");
     Route::get("manual-notas/{nota}/nota-landscape", [ManualNotaController::class,"notaLandscape"])->name("manual-notas.nota-landscape");
+    Route::get("manual-notas/triple-nota", [ManualNotaController::class,"notaTriple"])->name("manual-notas.triple-nota");
     Route::get("manual-notas/{nota}/duplicate", [ManualNotaController::class,"duplicate"])->name("manual-notas.duplicate");
     Route::resource("manual-notas", ManualNotaController::class)->parameters(["manual-notas"=>"nota"]);
     Route::get("settings/company", [CompanySettingController::class,"index"])->name("settings.company.index");

@@ -76,10 +76,17 @@
     </form>
 
     <div class="vch-in overflow-hidden rounded-3xl bg-white/80 ring-1 ring-white/70 shadow-[0_10px_30px_-18px_rgba(37,99,235,.45)] backdrop-blur-xl" style="animation-delay:.15s">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
+        <p class="text-xs text-slate-500"><span id="printCount" class="font-bold text-blue-600">0</span> nota dipilih</p>
+        <button type="button" onclick="submitPrint()" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+          <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Cetak 3 per Halaman
+        </button>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="bg-slate-50/80 text-[11px] uppercase tracking-wide text-slate-400">
             <tr>
+              <th class="w-8 px-3 py-2 text-center"><input type="checkbox" id="checkAll" class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" title="Pilih semua"></th>
               <th class="px-3 py-2 text-left">Tgl</th>
               <th class="px-3 py-2 text-left">No Nota</th>
               <th class="px-3 py-2 text-left">Pelanggan</th>
@@ -94,6 +101,7 @@
           <tbody>
             @forelse($notas as $n)
             <tr class="border-t border-slate-100 transition hover:bg-blue-50/40">
+              <td class="px-3 py-2.5 text-center"><input type="checkbox" name="print_ids[]" value="{{ $n->id }}" class="print-check h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"></td>
               <td class="whitespace-nowrap px-3 py-2.5 text-xs text-slate-500">{{ $n->tanggal->format('d/m/y') }}</td>
               <td class="px-3 py-2">
                 <div class="font-mono text-xs font-bold text-slate-800">{{ $n->no_nota }}</div>
@@ -184,4 +192,38 @@
     </div>
   </div>
 </div>
+@push('scripts')
+<script>
+(function () {
+  const checkAll = document.getElementById('checkAll');
+  const checks = () => document.querySelectorAll('.print-check');
+  const count = document.getElementById('printCount');
+
+  function updateCount() {
+    const n = document.querySelectorAll('.print-check:checked').length;
+    if (count) count.textContent = n;
+    if (checkAll) {
+      const all = checks();
+      checkAll.checked = all.length > 0 && [...all].every(c => c.checked);
+    }
+  }
+
+  if (checkAll) {
+    checkAll.addEventListener('change', () => {
+      checks().forEach(c => c.checked = checkAll.checked);
+      updateCount();
+    });
+  }
+  document.querySelectorAll('.print-check').forEach(c => c.addEventListener('change', updateCount));
+})();
+
+function submitPrint() {
+  const ids = [...document.querySelectorAll('.print-check:checked')].map(c => c.value);
+  if (ids.length === 0) { alert('Pilih minimal 1 nota (maksimal 3).'); return; }
+  if (ids.length > 3) { alert('Maksimal 3 nota per halaman. Hapus pilihan yang berlebih.'); return; }
+  const q = ids.map(id => 'ids[]=' + encodeURIComponent(id)).join('&');
+  window.open("{{ route('manual-notas.triple-nota') }}?" + q, '_blank');
+}
+</script>
+@endpush
 @endsection
