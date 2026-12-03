@@ -41,7 +41,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script src="{{ asset('js/html5-qrcode.min.js') }}"></script>
 <script>
     const resultContainer = document.getElementById('result-container');
     const resultCard = document.getElementById('result-card');
@@ -55,10 +55,19 @@
 
     let isScanning = true;
 
+    // Hanya deteksi QR, pakai BarcodeDetector native browser bila tersedia (jauh lebih cepat di Android/Chrome).
+    const scanner = new Html5Qrcode("reader", {
+        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+        useBarCodeDetectorIfSupported: true,
+        verbose: false
+    });
+
     function onScanSuccess(decodedText, decodedResult) {
         if (!isScanning) return;
         
         isScanning = false;
+        // Hentikan pemrosesan frame selama hasil tampil supaya kamera tidak membebani CPU.
+        try { scanner.pause(true); } catch (e) {}
         console.log(`Code matched = ${decodedText}`, decodedResult);
         
         // Kirim ke server
@@ -78,21 +87,19 @@
             } else {
                 beepError.play().catch(e => console.log('Audio play failed', e));
             }
-            
-            // Tunggu 3 detik sebelum scan lagi
-            setTimeout(() => {
-                resultContainer.classList.add('hidden');
-                isScanning = true;
-            }, 4000);
         })
         .catch(error => {
             console.error('Error:', error);
             showResult({ success: false, message: 'Terjadi kesalahan sistem.' });
             beepError.play().catch(e => console.log('Audio play failed', e));
+        })
+        .finally(() => {
+            // Tampilkan hasil sebentar, lalu lanjut scan.
             setTimeout(() => {
                 resultContainer.classList.add('hidden');
                 isScanning = true;
-            }, 4000);
+                try { scanner.resume(); } catch (e) {}
+            }, 3000);
         });
     }
 
@@ -120,18 +127,30 @@
     }
 
     function onScanFailure(error) {
-        // console.warn(`Code scan error = ${error}`);
+        // Abaikan frame yang belum berisi QR; tidak perlu log tiap frame.
     }
 
-    let html5QrcodeScanner = new Html5QrcodeScanner(
-        "reader", 
-        { 
-            fps: 10, 
-            qrbox: {width: 250, height: 250},
-            aspectRatio: 1.0
+    // Mulai kamera langsung (tanpa UI bawaan library yang menambah waktu inisialisasi).
+    scanner.start(
+        { facingMode: "environment" },
+        {
+            fps: 20,
+            qrbox: function (viewfinderWidth, viewfinderHeight) {
+                const minEdge = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.7);
+                return { width: minEdge, height: minEdge };
+            },
+            aspectRatio: 1.0,
+            disableFlip: true,
+            rememberLastUsedCamera: true
         },
-        /* verbose= */ false
-    );
-    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        onScanSuccess,
+        onScanFailure
+    ).catch(err => {
+        console.error('Camera start error:', err);
+        document.getElementById('reader').innerHTML =
+            '<div class="flex h-full items-center justify-center p-6 text-center text-sm text-rose-600">' +
+            'Kamera tidak bisa diakses. Pastikan izin kamera sudah diberikan dan halaman dibuka via HTTPS.' +
+            '</div>';
+    });
 </script>
 @endpush
