@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -44,20 +43,17 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Dengan built-in Kotlin (AGP 9), jvmTarget ikut compileOptions.targetCompatibility.
+
     buildFeatures {
         compose = true
         buildConfig = true
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    }
-}
-
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
+    // 2026.06.01 = compose-ui 1.11.4 / material3 1.4.0 (compose 1.12+ butuh compileSdk 37 + AGP 9.2+)
+    val composeBom = platform("androidx.compose:compose-bom:2026.06.01")
     implementation(composeBom)
 
     implementation("androidx.core:core-ktx:1.17.0")
