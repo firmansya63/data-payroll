@@ -114,55 +114,14 @@ class PresenceController extends Controller
         return view('presences.scan', compact('employees'));
     }
 
-    public function scanStore(Request $r){
+    public function scanStore(Request $r, \App\Services\PresenceScanService $scanner){
         $r->validate([
             'code' => 'required|string',
         ]);
 
-        $code = trim($r->code);
-        $employee = null;
+        $result = $scanner->handle($r->code, null, $r->user()?->id);
 
-        if(str_starts_with($code, 'EMP-')) {
-            $id = str_replace('EMP-', '', $code);
-            $employee = Employee::where('is_active',true)->find($id);
-        } else {
-            $employee = Employee::where('is_active',true)->where('id', $code)->orWhere('nama', 'like', "%$code%")->first();
-        }
-
-        if(!$employee) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Karyawan tidak ditemukan atau tidak aktif untuk kode: ' . $code
-            ], 404);
-        }
-
-        $today = date('Y-m-d');
-        $presence = Presence::where('employee_id', $employee->id)->whereDate('tanggal', $today)->first();
-
-        if($presence) {
-            return response()->json([
-                'success' => true,
-                'already' => true,
-                'message' => "{$employee->nama} sudah tercatat absen ({$presence->status}) hari ini pada jam " . $presence->created_at->format('H:i') . ' WIB',
-                'employee' => $employee,
-                'presence' => $presence
-            ]);
-        }
-
-        $newPresence = Presence::create([
-            'employee_id' => $employee->id,
-            'tanggal' => $today,
-            'status' => 'hadir'
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'already' => false,
-            'message' => "Berhasil! {$employee->nama} ({$employee->jabatan}) tercatat HADIR hari ini.",
-            'employee' => $employee,
-            'presence' => $newPresence,
-            'time' => now()->format('H:i:s')
-        ]);
+        return response()->json($result, ($result['success'] ?? false) ? 200 : 404);
     }
 
     public function qrcodeCard(Employee $employee) {

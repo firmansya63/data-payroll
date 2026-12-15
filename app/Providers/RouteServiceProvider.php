@@ -25,7 +25,31 @@ class RouteServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('api', function (Request $request) {
+            // Route scanner sudah punya limiter sendiri ('scans', per perangkat).
+            // Jangan dihitung dua kali, karena satu IP kantor bisa dipakai banyak perangkat.
+            if ($request->is('api/scanner/*') || $request->is('api/scan-store')) {
+                return Limit::none();
+            }
+
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
+
+        /*
+         * Rate limit khusus scan absensi: dibatasi per PERANGKAT, bukan per IP
+         * (beberapa perangkat bisa satu WiFi/IP kantor).
+         * 30 scan per menit = cukup longgar untuk antrean karyawan, tetap mencegah
+         * token bocor dipakai bruteforce.
+         */
+        RateLimiter::for('scans', function (Request $request) {
+            $device = $request->attributes->get('device');
+            $key = $device?->id ? 'device:'.$device->id : 'ip:'.$request->ip();
+
+            return Limit::perMinute(30)->by($key)->response(function () {
+                return response()->json([
+                    'error'   => 'rate_limited',
+                    'message' => 'Terlalu banyak scan dalam waktu singkat. Coba lagi sebentar.',
+                ], 429);
+            });
         });
 
         $this->routes(function () {

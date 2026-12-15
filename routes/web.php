@@ -58,6 +58,14 @@ Route::middleware(['auth', 'role:admin'])->group(function(){
     Route::resource("manual-notas", ManualNotaController::class)->parameters(["manual-notas"=>"nota"]);
     Route::get("settings/company", [CompanySettingController::class,"index"])->name("settings.company.index");
     Route::put("settings/company", [CompanySettingController::class,"update"])->name("settings.company.update");
+
+    // Perangkat scanner absensi (aplikasi Android native) + token pairing
+    Route::get("devices", [\App\Http\Controllers\DeviceController::class,"index"])->name("devices.index");
+    Route::post("devices", [\App\Http\Controllers\DeviceController::class,"store"])->name("devices.store");
+    Route::get("devices/{device}", [\App\Http\Controllers\DeviceController::class,"show"])->name("devices.show");
+    Route::post("devices/{device}/regenerate", [\App\Http\Controllers\DeviceController::class,"regenerate"])->name("devices.regenerate");
+    Route::post("devices/{device}/toggle", [\App\Http\Controllers\DeviceController::class,"toggle"])->name("devices.toggle");
+    Route::delete("devices/{device}", [\App\Http\Controllers\DeviceController::class,"destroy"])->name("devices.destroy");
     
     // Signature verification routes
     Route::get("signature/verify", [SignatureController::class,"verify"])->name("signature.verify");
