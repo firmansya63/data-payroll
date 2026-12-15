@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: 'URL server Laravel (default https://payroll.datanet.net)'
+        description: 'URL server Laravel (default https://absen.datanet.biz.id)'
         required: false
-        default: 'https://payroll.datanet.net'
+        default: 'https://absen.datanet.biz.id'
       release_tag:
         description: 'Tag rilis (mis. v1.0.0). Kosongkan = update release "scanner-latest".'
         required: false
@@ -32,7 +32,7 @@ jobs:
       contents: write   # untuk membuat release + upload APK
 
     env:
-      SERVER_URL: ${{ inputs.server_url || 'https://payroll.datanet.net' }}
+      SERVER_URL: ${{ inputs.server_url || 'https://absen.datanet.biz.id' }}
 
     steps:
       - name: Checkout

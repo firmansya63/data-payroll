@@ -17,10 +17,10 @@ const config: CapacitorConfig = {
    * Harus https:// — kamera (scan QR absensi) & cookie Secure butuh HTTPS.
    */
   server: {
-    url: 'https://payroll.datanet.net',
+    url: 'https://absen.datanet.biz.id',
     cleartext: false,
     androidScheme: 'https',
-    allowNavigation: ['payroll.datanet.net'],
+    allowNavigation: ['absen.datanet.biz.id'],
   },
   android: {
     allowMixedContent: false,

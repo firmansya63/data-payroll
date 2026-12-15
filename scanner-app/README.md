@@ -26,7 +26,7 @@ Repo ini di-build di CI (`.github/workflows/build-scanner.yml`):
   setiap build, nama file stabil: `datanet-scanner-release.apk` /
   `datanet-scanner-debug.apk`).
 - Manual: **Actions → Build Scanner APK → Run workflow**
-  - `server_url` (default `https://payroll.datanet.net`)
+  - `server_url` (default `https://absen.datanet.biz.id`)
   - `release_tag` (mis. `v1.0.0`) → release ber-tag berisi APK.
 - Artifact juga tersedia di tab **Actions → run terakhir → Artifacts**.
 
@@ -47,7 +47,7 @@ cd scanner-app
 # APK: app/build/outputs/apk/debug/app-debug.apk
 
 # ganti URL server saat build:
-./gradlew assembleDebug -PserverUrl=https://payroll.datanet.net
+./gradlew assembleDebug -PserverUrl=https://absen.datanet.biz.id
 ```
 
 ## Struktur

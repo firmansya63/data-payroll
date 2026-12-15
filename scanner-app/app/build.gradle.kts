@@ -19,7 +19,7 @@ android {
         buildConfigField(
             "String",
             "SERVER_URL",
-            "\"${project.findProperty("serverUrl") ?: "https://payroll.datanet.net"}\""
+            "\"${project.findProperty("serverUrl") ?: "https://absen.datanet.biz.id"}\""
         )
     }
 
