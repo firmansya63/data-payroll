@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Datanet Payroll</string>
+    <string name="title_activity_main">Datanet Payroll</string>
+    <string name="package_name">net.datanet.payroll</string>
+    <string name="custom_url_scheme">net.datanet.payroll</string>
+</resources>
