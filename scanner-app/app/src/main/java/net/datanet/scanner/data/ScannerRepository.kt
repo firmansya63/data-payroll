@@ -87,9 +87,9 @@ class ScannerRepository(private val store: DeviceStore) {
             ApiResult.Failed(
                 message = parsed?.message
                     ?: parsed?.error
-                    ?: "Server menolak permintaan (HTTP ${e.code()}).",
+                    ?: "Server menolak permintaan (HTTP ${e.response()?.code() ?: 0}).",
                 errorCode = parsed?.error,
-                httpStatus = e.code()
+                httpStatus = e.response()?.code()
             )
         } catch (e: java.io.IOException) {
             ApiResult.Offline("Tidak dapat menghubungi server. Periksa koneksi internet.")

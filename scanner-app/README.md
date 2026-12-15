@@ -19,14 +19,19 @@ Scan (setiap hari)
 
 ## Build lewat GitHub Actions
 
-Repo ini private, jadi APK dibangun di CI (`.github/workflows/build-scanner.yml`):
+Repo ini di-build di CI (`.github/workflows/build-scanner.yml`):
 
-- Push ke `main` yang mengenai `scanner-app/**` → build debug + release, hasil
-  bisa diunduh di tab **Actions → run terakhir → Artifacts**.
+- Push ke `main` yang mengenai `scanner-app/**` → build debug + release, lalu
+  APK otomatis diunggah ke **GitHub Release `scanner-latest`** (diperbarui
+  setiap build, nama file stabil: `datanet-scanner-release.apk` /
+  `datanet-scanner-debug.apk`).
 - Manual: **Actions → Build Scanner APK → Run workflow**
   - `server_url` (default `https://payroll.datanet.net`)
-  - `release_tag` (mis. `v1.0.0`) → membuat **GitHub Release** berisi APK
-    (berguna untuk update di perangkat kiosk: cukup unduh dari Releases).
+  - `release_tag` (mis. `v1.0.0`) → release ber-tag berisi APK.
+- Artifact juga tersedia di tab **Actions → run terakhir → Artifacts**.
+
+Update di perangkat kiosk: unduh `datanet-scanner-release.apk` dari
+**Releases → Datanet Scanner (scanner-latest)**, lalu install.
 
 APK release di-sign dengan debug keystore (cukup untuk kiosk internal /
 instal manual). Kalau nanti mau Play Store, tambahkan keystore rilis lewat

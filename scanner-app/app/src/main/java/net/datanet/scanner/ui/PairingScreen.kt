@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.datanet.scanner.ScannerViewModel
+import net.datanet.scanner.scan.QrAnalyzer
 import net.datanet.scanner.ui.theme.BrandBlue
 import net.datanet.scanner.ui.theme.ErrorRed
 import net.datanet.scanner.ui.theme.MutedText
@@ -46,6 +47,7 @@ import net.datanet.scanner.ui.theme.SuccessGreen
 @Composable
 fun PairingScreen(
     vm: ScannerViewModel,
+    analyzer: QrAnalyzer,
     cameraPermissionGranted: Boolean,
     onRequestCameraPermission: () -> Unit,
 ) {
@@ -53,6 +55,7 @@ fun PairingScreen(
     if (vm.showPairScanner) {
         PairingScannerScreen(
             vm = vm,
+            analyzer = analyzer,
             cameraPermissionGranted = cameraPermissionGranted,
             onRequestCameraPermission = onRequestCameraPermission,
         )

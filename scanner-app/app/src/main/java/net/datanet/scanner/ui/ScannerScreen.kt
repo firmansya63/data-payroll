@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,11 +46,10 @@ import net.datanet.scanner.ui.theme.WarningAmber
 @Composable
 fun ScannerScreen(
     vm: ScannerViewModel,
+    analyzer: QrAnalyzer,
     cameraPermissionGranted: Boolean,
     onRequestCameraPermission: () -> Unit,
 ) {
-    val analyzer = remember { QrAnalyzer() }
-
     // Auto-reset hasil setelah 3 detik.
     LaunchedEffect(vm.scanState) {
         val state = vm.scanState
@@ -64,7 +62,7 @@ fun ScannerScreen(
     // Kunci analyzer saat hasil sedang dikirim/ditampilkan.
     LaunchedEffect(vm.scanState) {
         when (vm.scanState) {
-            ScanUiState.Idle -> analyzer.resume()
+            ScanUiState.Idle, ScanUiState.Scanning -> analyzer.resume()
             is ScanUiState.Sending -> analyzer.pause()
             is ScanUiState.Result -> analyzer.pause()
             is ScanUiState.Error -> analyzer.pause()

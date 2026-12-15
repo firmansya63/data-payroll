@@ -3,6 +3,8 @@
 # oleh ML Kit / Gson.
 -keep class com.google.mlkit.** { *; }
 -keep class com.google.android.gms.internal.mlkit_vision_barcode_bundled.** { *; }
+-dontwarn com.google.android.gms.**
+-dontwarn com.google.mlkit.**
 
 # Gson + DTO
 -keep class net.datanet.scanner.data.** { *; }

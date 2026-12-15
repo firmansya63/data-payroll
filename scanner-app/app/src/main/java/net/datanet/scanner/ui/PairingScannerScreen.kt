@@ -16,7 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,13 +40,12 @@ import net.datanet.scanner.ui.theme.SuccessGreen
 @Composable
 fun PairingScannerScreen(
     vm: ScannerViewModel,
+    analyzer: QrAnalyzer,
     cameraPermissionGranted: Boolean,
     onRequestCameraPermission: () -> Unit,
 ) {
-    val analyzer = remember { QrAnalyzer() }
-
     // Buka kunci kamera setelah pemeriksaan pairing selesai (sukses atau gagal).
-    androidx.compose.runtime.LaunchedEffect(vm.pairingBusy) {
+    LaunchedEffect(vm.pairingBusy) {
         if (!vm.pairingBusy) analyzer.resume()
     }
 
