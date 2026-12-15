@@ -171,6 +171,19 @@ fun ScannerScreen(
                     )
                 }
 
+                ScanUiState.Scanning -> {
+                    Text(
+                        text = "Arahkan kamera ke QR karyawan",
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
+                    )
+                }
+
                 is ScanUiState.Result -> {
                     val r = state.response
                     when {
