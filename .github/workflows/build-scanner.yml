@@ -1,0 +1,114 @@
+name: Build Scanner APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scanner-app/**'
+      - '.github/workflows/build-scanner.yml'
+  pull_request:
+    paths:
+      - 'scanner-app/**'
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: 'URL server Laravel (default https://payroll.datanet.net)'
+        required: false
+        default: 'https://payroll.datanet.net'
+      release_tag:
+        description: 'Tag rilis (mis. v1.0.0). Kosongkan = update release "scanner-latest".'
+        required: false
+        default: ''
+
+concurrency:
+  group: build-scanner-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write   # untuk membuat release + upload APK
+
+    env:
+      SERVER_URL: ${{ inputs.server_url || 'https://payroll.datanet.net' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle (cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x scanner-app/gradlew
+
+      - name: Build debug APK
+        working-directory: scanner-app
+        run: ./gradlew assembleDebug --stacktrace "-PserverUrl=$SERVER_URL"
+
+      - name: Build release APK
+        if: github.event_name != 'pull_request'
+        working-directory: scanner-app
+        run: ./gradlew assembleRelease --stacktrace "-PserverUrl=$SERVER_URL"
+
+      - name: Upload debug APK (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-debug-apk
+          path: scanner-app/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload release APK (artifact)
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-release-apk
+          path: scanner-app/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      # ---------------------------------------------------------------
+      # Release.
+      # - push ke main / manual tanpa release_tag → release rolling "scanner-latest"
+      # - manual dengan release_tag (mis. v1.0.0) → release ber-tag
+      # ---------------------------------------------------------------
+      - name: Publish APK to GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+
+          tag="${RELEASE_TAG_INPUT:-scanner-latest}"
+
+          debug_apk=$(ls scanner-app/app/build/outputs/apk/debug/*.apk | head -n1)
+          release_apk=$(ls scanner-app/app/build/outputs/apk/release/*.apk | head -n1)
+
+          # Nama file di release dibuat stabil supaya link unduhan tidak berubah.
+          cp "$debug_apk"   "datanet-scanner-debug.apk"
+          cp "$release_apk" "datanet-scanner-release.apk"
+
+          notes="Build otomatis dari commit ${GITHUB_SHA} (${GITHUB_REF_NAME}).
+
+          - datanet-scanner-debug.apk — bisa diinstall langsung, untuk uji coba.
+          - datanet-scanner-release.apk — versi rilis (minified, signed debug keystore untuk kiosk internal).
+
+          Server: ${SERVER_URL}"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" datanet-scanner-debug.apk datanet-scanner-release.apk --clobber
+            gh release edit "$tag" --notes "$notes"
+          else
+            gh release create "$tag" datanet-scanner-debug.apk datanet-scanner-release.apk \
+              --title "Datanet Scanner ($tag)" \
+              --notes "$notes" \
+              --latest
+          fi
